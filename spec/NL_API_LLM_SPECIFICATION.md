@@ -115,7 +115,7 @@ The Universal API Registry is the canonical catalog of all callable services, en
    - For `a2a`: `agentCard` URL and the agent-card `skill` that lists the operation; the agent accepts a text part (DSL or NL) and a data part `{operation, arguments}`.
    - For `uri`: the operation `uri` (e.g. `proc://lockerless/leases/issue`), `sensitivity`, `allowedRoles` and `ephemeral`.
 4. **One operation, every surface**: a service that exposes more than one protocol declares one operation `id` with one entry per surface (or one contract record carrying `method`/`path`, `mcp`, `uri` and the agent-card `skill`). Surfaces are generated from that record, never kept as separate lists, so REST, CLI, MCP, A2A and URI Bus cannot drift.
-5. **Secret-carrying operations**: an operation whose arguments or result contain secret material is declared `sensitivity: secret` and `ephemeral: true` on the URI Bus, so neither the bus PLAN record nor the LOG record stores the value. Errors are returned as results rather than raised for the same reason.
+5. **Secret-carrying operations**: an operation whose *arguments* contain secret material (a password value, a link token) is not served on the URI Bus (the bus can persist PLAN arguments on refusal paths); declare its `uri` surface as an ephemeral refusal guard. An operation whose *result* contains secret material or a bearer capability is declared `sensitivity: secret` and `ephemeral: true`, and returns errors as results rather than raising. See wellmanifest/nl-dsl-llm CONF-11.
 3. **Parameter Schema**:
    - Strongly typed parameters with location (`path`, `query`, `body`, `header`, `flag`, `arg`).
    - Types: `string`, `integer`, `float`, `boolean`, `array`, `object`.
