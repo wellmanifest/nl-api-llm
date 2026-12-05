@@ -10,7 +10,7 @@
     "endpointId": { "type": "string" },
     "protocol": {
       "type": "string",
-      "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm"]
+      "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm", "a2a", "uri"]
     },
     "timestamp": { "type": "string" },
     "latencyMs": { "type": "number" },

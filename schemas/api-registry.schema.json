@@ -33,7 +33,7 @@
           "description": { "type": "string" },
           "protocol": {
             "type": "string",
-            "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm"]
+            "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm", "a2a", "uri"]
           },
           "baseUrl": { "type": "string" },
           "defaultPort": { "type": "integer" }
@@ -50,7 +50,7 @@
           "service": { "type": "string" },
           "protocol": {
             "type": "string",
-            "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm"]
+            "enum": ["rest", "cli", "grpc", "websocket", "mcp", "kvm", "a2a", "uri"]
           },
           "title": { "type": "string" },
           "description": { "type": "string" },
@@ -81,6 +81,27 @@
             "properties": {
               "commandTemplate": { "type": "string" },
               "binary": { "type": "string" }
+            }
+          },
+          "a2a": {
+            "type": "object",
+            "required": ["agentCard", "skill"],
+            "description": "A2A agent surface: the operation is reachable through JSON-RPC message/send on the agent named by agentCard.",
+            "properties": {
+              "agentCard": { "type": "string", "description": "URL of /.well-known/agent.json (or agent-card.json)" },
+              "skill": { "type": "string", "description": "Agent-card skill id that lists this operation" },
+              "dataPart": { "type": "boolean", "default": true, "description": "Accepts a data part {operation, arguments} besides text" }
+            }
+          },
+          "uri": {
+            "type": "object",
+            "required": ["uri"],
+            "description": "URI Bus surface (uritime/urtlog UriBus): one operation URI, executed and audited as PLAN -> LOG.",
+            "properties": {
+              "uri": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*://", "description": "Operation URI, e.g. proc://lockerless/leases/issue" },
+              "sensitivity": { "type": "string", "enum": ["public", "internal", "restricted", "secret"], "default": "internal" },
+              "ephemeral": { "type": "boolean", "default": false, "description": "Arguments and result must not be stored in the bus log" },
+              "allowedRoles": { "type": "array", "items": { "type": "string" } }
             }
           },
           "kvm": {
