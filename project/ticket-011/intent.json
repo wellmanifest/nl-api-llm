@@ -1,0 +1,71 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-011",
+  "summary": "Name the PHP CLI as the lockerless command in the reference implementation",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-011/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "spec/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "255a4c4f521c1080f426f2320b51bae0794699ef",
+    "targetBranch": "main",
+    "outcome": "The reference-implementation line of the NL-API spec names one owner per lockerless interface.",
+    "nonGoals": [
+      "No schema or conformance-criteria change"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Edit the §3 reference line only; the protocol rules stay unchanged.",
+      "components": [
+        {
+          "name": "spec",
+          "paths": [
+            "spec/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "git revert."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "grep -n 'lockerless-com/packages/cli' spec/NL_API_LLM_SPECIFICATION.md"
+        ],
+        "evidence": "§3 attributes the CLI/MCP to the PHP CLI and the URI Bus handlers to lockerless-py."
+      }
+    ]
+  }
+}
