@@ -16,6 +16,8 @@ Modern distributed software ecosystems consist of heterogeneous APIs spanning mu
 - **gRPC / Protobuf**: Remote procedure calls, strongly typed protobuf messages, and bidirectional streaming.
 - **WebSocket / AsyncAPI / SSE**: Real-time asynchronous event streams.
 - **MCP (Model Context Protocol)**: Agentic tool definitions and prompt templates.
+- **A2A (Agent2Agent)**: Agent cards (`/.well-known/agent.json`) and JSON-RPC `message/send` between agents.
+- **URI Bus**: Operation URIs (`proc://<service>/<resource>/<verb>`) executed and audited by `uritime/urtlog` UriBus.
 - **RFB / VNC / KVM**: Desktop GUI actions, canvas interactions, and automated screen navigation.
 
 While `wellmanifest/nl-dsl-llm` formalized the intake, parsing, and execution boundary for a single Domain-Specific Language (DSL), real-world web frontends and multi-service systems require interacting with dozens of distinct APIs across different services. 
@@ -32,7 +34,7 @@ The **NL-API-LLM Standard** establishes a layered, fail-closed architecture that
 - **Generates Dynamic Menus and Command Palettes (Ctrl+K)** automatically for any frontend, directly from the API registry.
 - Provides a **Deterministic Fast-Path NL Matcher** (< 1ms latency, 0 token cost, bilingual PL/EN support).
 - Leverages **LLM Fallback Compilation** for free-form queries, mapping natural intent into strictly validated API execution plans.
-- Executes operations via **Pluggable Protocol Drivers** (REST, CLI, gRPC, MCP, KVM) with unified response envelopes and audit logging.
+- Executes operations via **Pluggable Protocol Drivers** (REST, CLI, gRPC, MCP, A2A, URI Bus, KVM) with unified response envelopes and audit logging.
 
 ```
                          ┌─────────────────────────────────────────┐
@@ -102,7 +104,7 @@ The Universal API Registry is the canonical catalog of all callable services, en
 
 #### Requirements:
 1. **Multi-Protocol Declarations**:
-   - `protocol`: One of `rest`, `cli`, `grpc`, `websocket`, `mcp`, `kvm`.
+   - `protocol`: One of `rest`, `cli`, `grpc`, `websocket`, `mcp`, `kvm`, `a2a`, `uri`.
    - `service`: Identifier of the owning subsystem (e.g. `prepanel`, `app`, `premesh`, `desktop`).
    - `id`: Globally unique operation identifier (e.g. `premesh.ports.share`, `app.auth.login`, `prepanel.scenarios.test_hui`).
 2. **Endpoint Specification**:
@@ -110,6 +112,10 @@ The Universal API Registry is the canonical catalog of all callable services, en
    - For `cli`: `command` template (e.g. `prepanel serve {port}`).
    - For `grpc`: `service_name`, `method_name`, `package`.
    - For `kvm`: `action` (`navigate`, `type`, `click`, `screenshot`, `focus`).
+   - For `a2a`: `agentCard` URL and the agent-card `skill` that lists the operation; the agent accepts a text part (DSL or NL) and a data part `{operation, arguments}`.
+   - For `uri`: the operation `uri` (e.g. `proc://lockerless/leases/issue`), `sensitivity`, `allowedRoles` and `ephemeral`.
+4. **One operation, every surface**: a service that exposes more than one protocol declares one operation `id` with one entry per surface (or one contract record carrying `method`/`path`, `mcp`, `uri` and the agent-card `skill`). Surfaces are generated from that record, never kept as separate lists, so REST, CLI, MCP, A2A and URI Bus cannot drift.
+5. **Secret-carrying operations**: an operation whose *arguments* contain secret material (a password value, a link token) is not served on the URI Bus (the bus can persist PLAN arguments on refusal paths); declare its `uri` surface as an ephemeral refusal guard. An operation whose *result* contains secret material or a bearer capability is declared `sensitivity: secret` and `ephemeral: true`, and returns errors as results rather than raising. See wellmanifest/nl-dsl-llm CONF-11.
 3. **Parameter Schema**:
    - Strongly typed parameters with location (`path`, `query`, `body`, `header`, `flag`, `arg`).
    - Types: `string`, `integer`, `float`, `boolean`, `array`, `object`.
@@ -185,6 +191,8 @@ Protocol drivers isolate execution mechanics:
 2. **`CliDriver`**: Spawns asynchronous subprocesses, escapes shell arguments, and captures standard streams.
 3. **`KvmDriver`**: Interacts with container X11 displays, RFB sockets, and native `xdotool` automation.
 4. **`McpDriver`**: Dispatches calls via Model Context Protocol JSON-RPC.
+5. **`A2aDriver`**: Reads the agent card, then sends JSON-RPC `message/send` with a data part `{operation, arguments}`; an `error` member maps to the unified error envelope.
+6. **`UriBusDriver`**: Calls `UriBus.execute(uri, arguments, actor, roles)`; the bus receipt (`command_id`, `plan_event_id`, `log_event_id`, or `ephemeral: true`) is kept in `meta`.
 
 #### Unified Response Envelope (`api-action-result.schema.json`):
 All executions emit a standardized response envelope. In harmonization with parent standard `wellmanifest/nl-dsl-llm`:
@@ -197,6 +205,7 @@ All executions emit a standardized response envelope. In harmonization with pare
 ## 3. Reference Implementations
 
 The reference implementation demonstrates the standard on real-world repositories:
+- **`lockerless/lockerless-com`** + **`lockerless/lockerless-py`**: one contract (`app/contract/lockerless.api.json`, schema `wellmanifest.nl-api-llm/api-manifest/v1`) drives REST, the `lockerless` CLI shell, MCP stdio tools, the A2A agent card and `proc://lockerless/*` URI Bus handlers; secret-carrying operations are ephemeral on the bus.
 - **`clonerd-com/prepanel`**: Frontend management panel, noVNC desktop sessions, host port sharing, scenario executions, and system log streams.
 - **`clonerd-com/app`**: Complete platform application covering accounts, authentication, runtime records, sync, teams, and local identity.
 

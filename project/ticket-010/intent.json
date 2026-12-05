@@ -1,0 +1,85 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-010",
+  "summary": "Declare A2A and URI Bus as registry protocols with drivers, so one API manifest covers agent and bus callers",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-010/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "schemas/**",
+    "spec/**",
+    "standard/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "f6b0b26e6c12d80086af376e67326d7bc038417b",
+    "targetBranch": "main",
+    "outcome": "The nl-api-llm registry, result envelope and specification declare A2A and URI Bus surfaces, require one operation record across all surfaces and keep secret-carrying bus calls out of logs.",
+    "nonGoals": [
+      "No driver implementation in standard/ beyond the protocol enum",
+      "No change to existing protocol semantics"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend the existing protocol enum and per-protocol detail objects instead of a parallel registry, so adopters keep one SSOT.",
+      "components": [
+        {
+          "name": "standard",
+          "paths": [
+            "spec/**",
+            "schemas/**",
+            "standard/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "registry protocol values a2a and uri"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "git revert of the ticket commits; registries without a2a/uri entries stay valid."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -c \"import json;s=json.load(open('schemas/api-registry.schema.json'));print('a2a' in str(s))\""
+        ],
+        "evidence": "Both schemas parse and list a2a and uri."
+      },
+      {
+        "criterion": "AC-05",
+        "commands": [
+          "python3 -m pytest -q standard"
+        ],
+        "evidence": "15 conformance tests pass."
+      }
+    ]
+  }
+}

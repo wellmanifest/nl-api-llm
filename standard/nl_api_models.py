@@ -226,6 +226,8 @@ class ProtocolType(str, Enum):
     WEBSOCKET = "websocket"
     MCP = "mcp"
     KVM = "kvm"
+    A2A = "a2a"
+    URI = "uri"
 
 
 class InteractionType(str, Enum):
