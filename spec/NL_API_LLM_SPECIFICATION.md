@@ -205,7 +205,7 @@ All executions emit a standardized response envelope. In harmonization with pare
 ## 3. Reference Implementations
 
 The reference implementation demonstrates the standard on real-world repositories:
-- **`lockerless/lockerless-com`** + **`lockerless/lockerless-py`**: one contract (`app/contract/lockerless.api.json`, schema `wellmanifest.nl-api-llm/api-manifest/v1`) drives REST, the `lockerless` CLI shell, MCP stdio tools, the A2A agent card and `proc://lockerless/*` URI Bus handlers; secret-carrying operations are ephemeral on the bus.
+- **`lockerless/lockerless-com`** + **`lockerless/lockerless-py`**: one contract (`app/contract/lockerless.api.json`, schema `wellmanifest.nl-api-llm/api-manifest/v1`) drives REST, the A2A agent card, the `lockerless` command (PHP CLI and MCP stdio tools in `lockerless-com/packages/cli`) and the `proc://lockerless/*` URI Bus handlers (the Python library `lockerless-py`, imported by urtlog); secret-carrying operations are ephemeral on the bus. Each interface has one implementation: credentials that already exist enter only through `lockerless import`, and `lockerless-scan` merely produces its records.
 - **`clonerd-com/prepanel`**: Frontend management panel, noVNC desktop sessions, host port sharing, scenario executions, and system log streams.
 - **`clonerd-com/app`**: Complete platform application covering accounts, authentication, runtime records, sync, teams, and local identity.
 
