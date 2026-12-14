@@ -1,0 +1,23 @@
+{
+  "artifactSha256": "sha256:0db0ddd0738c8beb4906b36de1e6e959c6bfb16ae57e42b011cfc6ed80dd6284",
+  "entryCount": 10,
+  "extraArtifacts": [
+    {
+      "artifactSha256": "sha256:2bd03c13c59ab9d39ef6869f471558c996f60ef066ab46e80f02452fe7a615c4",
+      "format": "toon@1",
+      "path": "src/registry/generated/endpoints-registry.toon"
+    }
+  ],
+  "generator": {
+    "name": "wellmanifest-registry",
+    "version": "0.1.0"
+  },
+  "projectionId": "ENDPOINTS_V1",
+  "schema": "wellmanifest.registry/sidecar/v1",
+  "semanticSha256": "sha256:619dc95157128724ed810d964a92f6823ceb6a96b3ca3ff65dc0bf51101f260f",
+  "source": "src/registry/api-registry.registry.policy",
+  "specSha256": "sha256:12a0d1b32e088657e26576254167345eecdbffacf24a6666134c5c397392c80e",
+  "target": "src/registry/generated/endpoints-registry.json",
+  "targetFormat": "repo-json@1",
+  "targetSchema": "wellmanifest.poa/registry/v1"
+}

@@ -1,0 +1,58 @@
+DOCUMENT NL_API_LLM_PREPANEL_REGISTRY
+VERSION 1
+LANGUAGE EN
+MODE STRICT
+PURPOSE "Declarative Policy DSL v1.1 compilation for wellmanifest/nl-api-llm prepanel_app_registry example"
+POLICY "wellmanifest.registry/policy/v1"
+
+SOURCE API_SERVICES
+  KIND = "soa-service"
+  ADAPTER = "json-entries@v1"
+  COLLECTION_KEY = "services"
+  ROOTS = ["examples/prepanel_app_registry.json"]
+  SYMLINKS = "forbid"
+  PIN_MODE = "content-sha256"
+END
+
+SOURCE API_ENDPOINTS
+  KIND = "poa-process"
+  ADAPTER = "json-entries@v1"
+  COLLECTION_KEY = "endpoints"
+  ROOTS = ["examples/prepanel_app_registry.json"]
+  SYMLINKS = "forbid"
+  PIN_MODE = "content-sha256"
+END
+
+PROJECTION SERVICES_V1
+  SCHEMA = "wellmanifest.scope/service-catalog/v1"
+  FORMAT = "repo-json@1"
+  OUTPUT = "src/registry/generated/services-registry.json"
+  HASHES = ["artifactSha256", "semanticSha256"]
+  SORT_BY = ["id"]
+END
+
+PROJECTION ENDPOINTS_V1
+  SCHEMA = "wellmanifest.poa/registry/v1"
+  FORMAT = "repo-json@1"
+  OUTPUT = "src/registry/generated/endpoints-registry.json"
+  ALSO_EMIT = ["toon@1"]
+  HASHES = ["artifactSha256", "semanticSha256"]
+  SORT_BY = ["id"]
+END
+
+RULE NLAPI-SEC-001 TYPE FORBIDDEN
+WHEN ENTRY.HAS_SECRET_LITERAL = TRUE OR ENTRY.IS_SYMLINK = TRUE
+FORBID INCLUDE
+DO RECORD REASON = "SECRET_OR_SYMLINK_FORBIDDEN"
+
+RULE NLAPI-SVC-001 TYPE REQUIRED
+WHEN ENTRY.HAS_SECRET_LITERAL = FALSE AND ENTRY.IS_SYMLINK = FALSE AND SOURCE.ID = "API_SERVICES"
+DO INCLUDE TARGET = SERVICES_V1 TAG = "source:prepanel-services"
+
+RULE NLAPI-EP-001 TYPE REQUIRED
+WHEN ENTRY.HAS_SECRET_LITERAL = FALSE AND ENTRY.IS_SYMLINK = FALSE AND SOURCE.ID = "API_ENDPOINTS"
+DO INCLUDE TARGET = ENDPOINTS_V1 TAG = "source:prepanel-endpoints"
+
+ASSERT UNIQUE(SERVICES_V1, "id")
+ASSERT COUNT(SERVICES_V1) >= 1
+ASSERT COUNT(ENDPOINTS_V1) >= 1

@@ -1,0 +1,74 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "app",
+      "name": "Clonerd Platform Application Core",
+      "source_id": "API_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-services"
+      ],
+      "uri": "soa-service://app"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "desktop",
+      "name": "noVNC X11 Desktop",
+      "source_id": "API_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-services"
+      ],
+      "uri": "soa-service://desktop"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "premesh",
+      "name": "Premesh Node & KVM Hub",
+      "source_id": "API_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-services"
+      ],
+      "uri": "soa-service://premesh"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "prepanel",
+      "name": "Prepanel Desktop Control Panel",
+      "source_id": "API_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-services"
+      ],
+      "uri": "soa-service://prepanel"
+    }
+  ],
+  "entry_count": 4,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "SERVICES_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "src/registry/api-registry.registry.policy",
+  "spec_sha256": "sha256:12a0d1b32e088657e26576254167345eecdbffacf24a6666134c5c397392c80e",
+  "target_schema": "wellmanifest.scope/service-catalog/v1",
+  "ttl": null
+}
