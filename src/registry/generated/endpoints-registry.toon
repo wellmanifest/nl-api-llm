@@ -1,0 +1,12 @@
+# wellmanifest.registry/toon@1 projection=ENDPOINTS_V1 schema=wellmanifest.poa/registry/v1
+entries[10]{id,uri,source_kind,effects}:
+  app.auth.login,poa-process://app.auth.login,poa-process,read
+  app.plans.execute,poa-process://app.plans.execute,poa-process,read
+  app.records.list,poa-process://app.records.list,poa-process,read
+  app.sync.run,poa-process://app.sync.run,poa-process,read
+  premesh.logs.fetch,poa-process://premesh.logs.fetch,poa-process,read
+  premesh.ports.share,poa-process://premesh.ports.share,poa-process,read
+  prepanel.scenarios.connect_scenario,poa-process://prepanel.scenarios.connect_scenario,poa-process,read
+  prepanel.scenarios.test_hui,poa-process://prepanel.scenarios.test_hui,poa-process,read
+  prepanel.views.chat,poa-process://prepanel.views.chat,poa-process,read
+  prepanel.views.host_novnc,poa-process://prepanel.views.host_novnc,poa-process,read

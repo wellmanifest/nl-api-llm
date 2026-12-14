@@ -1,0 +1,154 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "app.auth.login",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://app.auth.login"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "app.plans.execute",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://app.plans.execute"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "app.records.list",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://app.records.list"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "app.sync.run",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://app.sync.run"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "premesh.logs.fetch",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://premesh.logs.fetch"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "premesh.ports.share",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://premesh.ports.share"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "prepanel.scenarios.connect_scenario",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://prepanel.scenarios.connect_scenario"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "prepanel.scenarios.test_hui",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://prepanel.scenarios.test_hui"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "prepanel.views.chat",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://prepanel.views.chat"
+    },
+    {
+      "content_sha256": "sha256:895b794fdb05d01a1895379be0b56bb84ef860f7f092c0edffcef5ece0190707",
+      "effects": [
+        "read"
+      ],
+      "id": "prepanel.views.host_novnc",
+      "source_id": "API_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "examples/prepanel_app_registry.json",
+      "tags": [
+        "source:prepanel-endpoints"
+      ],
+      "uri": "poa-process://prepanel.views.host_novnc"
+    }
+  ],
+  "entry_count": 10,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "ENDPOINTS_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "src/registry/api-registry.registry.policy",
+  "spec_sha256": "sha256:12a0d1b32e088657e26576254167345eecdbffacf24a6666134c5c397392c80e",
+  "target_schema": "wellmanifest.poa/registry/v1",
+  "ttl": null
+}

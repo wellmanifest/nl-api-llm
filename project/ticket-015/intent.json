@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-015",
+  "summary": "Adopt declarative wellmanifest/registry Policy DSL for Prepanel API registry example",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-015/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/registry/**",
+    "tests/test_api_registry_dsl.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4cc604cdba9dff147d05ef9b418ae2a9945b9cb0",
+    "targetBranch": "main",
+    "outcome": "Compile examples/prepanel_app_registry.json declaratively via src/registry/api-registry.registry.policy into services and endpoints projections with SHA-256 sidecars and tests in tests/test_api_registry_dsl.py.",
+    "nonGoals": [
+      "Alter existing nl-api-llm schemas or OpenAPI generation."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Compile declarative Policy DSL v1.1 projections + .meta.json sidecars using zero runtime dependencies.",
+      "components": [
+        {
+          "name": "nl-api-llm-registry-dsl",
+          "paths": [
+            "src/registry/**",
+            "tests/test_api_registry_dsl.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit cleanly; examples/prepanel_app_registry.json remains unchanged."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest tests/test_api_registry_dsl.py -q"
+        ],
+        "evidence": "2/2 unit tests pass including parity and fail-closed tamper/authority rejection."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "GOV-PASS with 0 errors."
+      }
+    ]
+  }
+}
