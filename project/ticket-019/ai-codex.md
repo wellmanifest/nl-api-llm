@@ -1,0 +1,1 @@
+SESSION_EXECUTION_AUTHORIZATION 2026-12-16. Owner requested implementation and testing of NL/API standards and consumer fixes. Enforce executable transport targets and typed nonempty plans, reject contradictory outcomes and require write verification.

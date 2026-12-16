@@ -7,10 +7,10 @@ import json
 import math
 import os
 import re
-from copy import deepcopy
 import stat
 import sys
 import tempfile
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -296,18 +296,18 @@ def _validate_mcp(value: dict[str, Any]) -> None:
         raise ValueError("Conflicting MCP tool identifiers")
     if "server" in value and (not isinstance(value["server"], str) or not value["server"].strip()):
         raise ValueError("Invalid MCP server")
-    for field in ("readOnlyHint", "destructiveHint"):
-        if field in value and not isinstance(value[field], bool):
-            raise ValueError(f"Invalid MCP {field}")
-    for field in ("inputSchema", "outputSchema"):
-        if field in value and not isinstance(value[field], dict):
-            raise ValueError(f"Invalid MCP {field}")
+    for key in ("readOnlyHint", "destructiveHint"):
+        if key in value and not isinstance(value[key], bool):
+            raise ValueError(f"Invalid MCP {key}")
+    for key in ("inputSchema", "outputSchema"):
+        if key in value and not isinstance(value[key], dict):
+            raise ValueError(f"Invalid MCP {key}")
 
 
 def _binding(protocol: str, value: Any) -> dict[str, Any]:
     """Validate a declared transport without granting permission to call it."""
     if not isinstance(value, dict):
-        raise ValueError(f"Invalid {protocol} binding")
+        raise ValueError(f"Invalid {protocol} binding")  # noqa: TRY004 - public validation error
     if protocol == "mcp":
         _validate_mcp(value)
     elif protocol == "uri":
@@ -481,10 +481,11 @@ class ApiActionResult:
     def __post_init__(self) -> None:
         if self.status is None:
             self.status = "success" if self.success else "error"
-        if self.errors is None and self.error:
-            self.errors = [self.error]
-        elif self.errors is None:
-            self.errors = []
+        valid = self.status in ("success", "error", "pending", "reconcile")
+        if not valid or self.success is not (self.status == "success") or (self.success and (self.error is not None or self.errors)):
+            raise ValueError("Inconsistent API action result")
+        if self.errors is None:
+            self.errors = [self.error] if self.error else []
         if self.meta is None:
             self.meta = {
                 "protocol": self.protocol,
@@ -493,4 +494,4 @@ class ApiActionResult:
             }
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        return _defined(**asdict(self))
