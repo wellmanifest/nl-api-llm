@@ -331,6 +331,7 @@ def test_menu_binding_dual_naming_and_result_envelope():
                 "service": "svc",
                 "protocol": "rest",
                 "title": "Action",
+                "readOnly": False,
                 "menu_binding": {
                     "category": "work",
                     "group": "Tools",

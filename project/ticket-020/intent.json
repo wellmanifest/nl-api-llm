@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Require boolean readOnly on imported registry endpoints",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/nl_api_models.py",
+    "standard/test_conformance.py",
+    "standard/test_protocol_bindings.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8155cad1059fe3474e489fbd1e09fa1f60509368",
+    "targetBranch": "main",
+    "outcome": "Require boolean readOnly on imported registry endpoints",
+    "nonGoals": [
+      "No schema change, runtime dispatch or change to the typed constructor."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Align ApiRegistry.from_dict with the existing registry schema and cover the import contract across protocol bindings.",
+      "components": [
+        {
+          "name": "api-models",
+          "paths": [
+            "standard/nl_api_models.py",
+            "standard/test_conformance.py",
+            "standard/test_protocol_bindings.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Registry import raises ValueError for omitted or non-boolean readOnly."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit to restore the previous importer."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Imported endpoints must explicitly provide a boolean readOnly. Missing and malformed values are rejected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Both true and false survive import. Existing protocol and menu tests pass with explicit declarations."
+      }
+    ]
+  }
+}
