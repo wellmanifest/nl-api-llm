@@ -22,6 +22,39 @@ def manifest(protocol, **bindings):
     }
 
 
+@pytest.mark.parametrize("binding", [
+    {"tool": "portalhub_resources_list", "readOnlyHint": True},
+    {"tool": "quality_check", "name": "quality_check", "server": "quality", "destructiveHint": False},
+])
+def test_mcp_target_dialects_preserve_metadata_and_digest_binding(binding):
+    registry = ApiRegistry.from_dict(manifest("mcp", mcp=binding))
+    assert registry.to_dict()["endpoints"][0]["mcp"] == binding
+    effects = {"quality.check": ["read"]}
+    before = api_contracts(registry, effects)[0]["digest"]
+    registry.endpoints[0].mcp.update(tool="other", name="other")
+    assert before != api_contracts(registry, effects)[0]["digest"]
+    assert api_contracts(registry, {}) == []
+
+
+@pytest.mark.parametrize("binding", [
+    {"name": "one", "tool": "two"}, {"name": "one", "tool": None},
+    {"name": None, "tool": "one"}, {"tool": "not valid"}, {"tool": 1},
+    {"tool": "one", "server": " "}, {"tool": "one", "server": []},
+    {"tool": "one", "readOnlyHint": 1}, {"tool": "one", "destructiveHint": "false"},
+    {"tool": "one", "outputSchema": []},
+])
+def test_invalid_mcp_aliases_and_hints(binding):
+    with pytest.raises(ValueError):
+        ApiRegistry.from_dict(manifest("mcp", mcp=binding))
+
+
+def test_conflicting_target_after_load_is_rejected_at_compile_boundary():
+    registry = ApiRegistry.from_dict(manifest("mcp", mcp={"tool": "quality_check"}))
+    registry.endpoints[0].mcp["name"] = "other"
+    with pytest.raises(ValueError, match="Conflicting"):
+        api_contracts(registry, {"quality.check": ["read"]})
+
+
 def test_transport_roundtrip_keeps_policy_and_detaches_input():
     raw = manifest(
         "mcp", mcp={"name": "quality_check", "inputSchema": {"type": "object"}},
@@ -63,6 +96,7 @@ def test_unbound_discovery_cannot_compile_and_target_changes_digest():
 
 @pytest.mark.parametrize(("protocol", "binding"), [
     ("mcp", {"name": "quality_check"}),
+    ("mcp", {"tool": "quality_check", "readOnlyHint": True}),
     ("uri", {"uri": "proc://quality/check"}),
     ("a2a", {"agentCard": "/card", "skill": "check"}),
 ])

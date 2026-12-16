@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-018",
+  "summary": "Resolve MCP registry tool aliases and reject conflicting target names",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-018/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/nl_api_models.py",
+    "standard/test_protocol_bindings.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c5df291ec3c5be64bc5d064b5bb10fadf529200c",
+    "targetBranch": "main",
+    "outcome": "Resolve MCP registry tool aliases and reject conflicting target names",
+    "nonGoals": [
+      "Do not change remote authority, start arbitrary commands or modify unrelated worktrees."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 38,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Accept either MCP name or tool without changing the source dialect. Reject invalid or conflicting targets and non-boolean hints. Check round trips and inert plan bindings against both dialects and verify that target changes invalidate existing digests.",
+      "components": [
+        {
+          "name": "mcp-bindings",
+          "paths": [
+            "standard/nl_api_models.py",
+            "standard/test_protocol_bindings.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Resolve MCP registry tool aliases and reject conflicting target names"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the previous MCP reader and retain registry documents."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Accept either MCP name or tool without changing the source dialect. Reject invalid or conflicting targets and non-boolean hints."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Check round trips and inert plan bindings against both dialects and verify that target changes invalidate existing digests."
+      }
+    ]
+  }
+}
