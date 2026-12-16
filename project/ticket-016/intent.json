@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-016",
+  "summary": "Preserve and validate MCP URI and A2A bindings in API registries",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-016/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/nl_api_models.py",
+    "standard/semantic_adapter.py",
+    "standard/test_protocol_bindings.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3fd6ed75ac3c361fe64ac9d7f9ca3b1edace288b",
+    "targetBranch": "main",
+    "outcome": "Preserve and validate MCP URI and A2A bindings in API registries",
+    "nonGoals": [
+      "Do not change remote authority, start arbitrary commands or modify unrelated worktrees."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 38,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Preserve MCP, URI and A2A bindings and optional typed fields across registry round trips.",
+      "components": [
+        {
+          "name": "protocol-bindings",
+          "paths": [
+            "standard/nl_api_models.py",
+            "standard/semantic_adapter.py",
+            "standard/test_protocol_bindings.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Preserve and validate MCP URI and A2A bindings in API registries"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive protocol adapters and retain prior operations."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard"
+        ],
+        "evidence": "Preserve MCP, URI and A2A bindings and optional typed fields across registry round trips."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q standard"
+        ],
+        "evidence": "Reject malformed bindings. Include them in digests and compile inert records without executing drivers."
+      }
+    ]
+  }
+}

@@ -6,6 +6,8 @@ import errno
 import json
 import math
 import os
+import re
+from copy import deepcopy
 import stat
 import sys
 import tempfile
@@ -285,6 +287,42 @@ class NLIntent:
     patterns: list[str] = field(default_factory=list)
 
 
+def _binding(protocol: str, value: Any) -> dict[str, Any]:
+    """Validate a declared transport without granting permission to call it."""
+    if not isinstance(value, dict):
+        raise ValueError(f"Invalid {protocol} binding")
+    if protocol == "mcp":
+        name = value.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", name):
+            raise ValueError("Invalid MCP tool name")
+        for field_name in ("inputSchema", "outputSchema"):
+            if field_name in value and not isinstance(value[field_name], dict):
+                raise ValueError(f"Invalid MCP {field_name}")
+    elif protocol == "uri":
+        target = value.get("uri")
+        if not isinstance(target, str) or not re.fullmatch(r"[a-z][a-z0-9+.-]*://[^/\s?#]+[^\s]*", target):
+            raise ValueError("Invalid operation URI")
+        if value.get("sensitivity", "internal") not in ("public", "internal", "restricted", "secret"):
+            raise ValueError("Invalid URI sensitivity")
+        roles = value.get("allowedRoles", [])
+        if not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+            raise ValueError("Invalid URI roles")
+        if not isinstance(value.get("ephemeral", False), bool):
+            raise ValueError("Invalid URI ephemeral flag")
+    elif protocol == "a2a":
+        for key in ("agentCard", "skill"):
+            if not isinstance(value.get(key), str) or not value[key].strip():
+                raise ValueError(f"Invalid A2A {key}")
+        if not isinstance(value.get("dataPart", True), bool):
+            raise ValueError("Invalid A2A dataPart flag")
+    return deepcopy(value)
+
+
+def _defined(**values: Any) -> dict[str, Any]:
+    """Absent optional schema objects must be omitted rather than encoded as null."""
+    return {key: value for key, value in values.items() if value is not None}
+
+
 @dataclass
 class ApiEndpoint:
     id: str
@@ -303,6 +341,20 @@ class ApiEndpoint:
     parameters: list[ApiParameter] = field(default_factory=list)
     nlIntents: list[NLIntent] = field(default_factory=list)
     menuBinding: MenuBinding | None = None
+    mcp: dict[str, Any] | None = None
+    uri: dict[str, Any] | None = None
+    a2a: dict[str, Any] | None = None
+
+    def bindings(self, *, require_target: bool = False) -> dict[str, Any]:
+        """Keep discovery-only records readable while requiring a target for compilation."""
+        result = {
+            key: _binding(key, value)
+            for key in ("mcp", "uri", "a2a")
+            if (value := getattr(self, key)) is not None
+        }
+        if require_target and self.protocol in ("mcp", "uri", "a2a") and self.protocol not in result:
+            raise ValueError(f"Missing {self.protocol} binding")
+        return result
 
 
 @dataclass
@@ -328,54 +380,28 @@ class ApiRegistry:
         if not isinstance(data, dict):
             raise TypeError("ApiRegistry data must be a dict")
         services = [
-            ApiService(
-                id=s["id"],
-                name=s["name"],
-                protocol=s["protocol"],
-                description=s.get("description", ""),
-                baseUrl=s.get("baseUrl"),
-                defaultPort=s.get("defaultPort"),
-            )
+            ApiService(s["id"], s["name"], s["protocol"], s.get("description", ""),
+                       s.get("baseUrl"), s.get("defaultPort"))
             for s in data.get("services", [])
         ]
         endpoints: list[ApiEndpoint] = []
         for e in data.get("endpoints", []):
-            rest_spec = (
-                RestSpec(
-                    method=e["rest"]["method"],
-                    path=e["rest"]["path"],
-                    contentType=e["rest"].get("contentType", "application/json"),
-                )
-                if e.get("rest")
-                else None
-            )
-            cli_spec = (
-                CliSpec(
-                    commandTemplate=e["cli"]["commandTemplate"],
-                    binary=e["cli"].get("binary"),
-                )
-                if e.get("cli")
-                else None
-            )
+            rest, cli = e.get("rest"), e.get("cli")
+            rest_spec = RestSpec(
+                rest["method"], rest["path"], rest.get("contentType", "application/json")
+            ) if rest else None
+            cli_spec = CliSpec(cli["commandTemplate"], cli.get("binary")) if cli else None
             kvm_spec = KvmSpec(action=e["kvm"]["action"]) if e.get("kvm") else None
             parameters = [
                 ApiParameter(
-                    name=p["name"],
-                    type=p.get("type", "string"),
-                    location=p.get("location", "query"),
-                    required=p.get("required", False),
-                    default=p.get("default"),
-                    description=p.get("description", ""),
-                    enum=p.get("enum"),
+                    name=p["name"], type=p.get("type", "string"), location=p.get("location", "query"),
+                    required=p.get("required", False), default=p.get("default"),
+                    description=p.get("description", ""), enum=p.get("enum"),
                 )
                 for p in e.get("parameters", [])
             ]
             nl_intents = [
-                NLIntent(
-                    lang=n.get("lang", "en"),
-                    phrases=n.get("phrases", []),
-                    patterns=n.get("patterns", []),
-                )
+                NLIntent(n.get("lang", "en"), n.get("phrases", []), n.get("patterns", []))
                 for n in e.get("nlIntents", [])
             ]
             raw_mb = e.get("menuBinding") or e.get("menu_binding")
@@ -396,20 +422,16 @@ class ApiRegistry:
             )
             endpoints.append(
                 ApiEndpoint(
-                    id=e["id"],
-                    service=e["service"],
-                    protocol=e["protocol"],
-                    title=e["title"],
+                    id=e["id"], service=e["service"], protocol=e["protocol"], title=e["title"],
                     description=e.get("description", ""),
                     readOnly=e.get("readOnly", True),
                     roles=e.get("roles", ["admin", "dev"]),
                     tags=e.get("tags", []),
-                    rest=rest_spec,
-                    cli=cli_spec,
-                    kvm=kvm_spec,
+                    rest=rest_spec, cli=cli_spec, kvm=kvm_spec,
                     parameters=parameters,
                     nlIntents=nl_intents,
                     menuBinding=menu_binding,
+                    **{key: _binding(key, e[key]) for key in ("mcp", "uri", "a2a") if key in e},
                 )
             )
         return cls(
@@ -425,27 +447,21 @@ class ApiRegistry:
             "schema": self.schema,
             "version": self.version,
             "metadata": self.metadata,
-            "services": [asdict(s) for s in self.services],
-            "endpoints": [
-                {
-                    "id": e.id,
-                    "service": e.service,
-                    "protocol": e.protocol,
-                    "title": e.title,
-                    "description": e.description,
-                    "readOnly": e.readOnly,
-                    "roles": e.roles,
-                    "tags": e.tags,
-                    "rest": asdict(e.rest) if e.rest else None,
-                    "cli": asdict(e.cli) if e.cli else None,
-                    "kvm": asdict(e.kvm) if e.kvm else None,
-                    "parameters": [asdict(p) for p in e.parameters],
-                    "nlIntents": [asdict(n) for n in e.nlIntents],
-                    "menuBinding": asdict(e.menuBinding) if e.menuBinding else None,
-                }
-                for e in self.endpoints
-            ],
+            "services": [_defined(**asdict(service)) for service in self.services],
+            "endpoints": [self._export_endpoint(e) for e in self.endpoints],
         }
+
+    @staticmethod
+    def _export_endpoint(endpoint: ApiEndpoint) -> dict[str, Any]:
+        row = _defined(**asdict(endpoint))
+        row.update(endpoint.bindings())
+        for key in ("cli", "menuBinding"):
+            if key in row:
+                row[key] = _defined(**row[key])
+        for parameter in row["parameters"]:
+            if parameter["enum"] is None:
+                del parameter["enum"]
+        return row
 
 
 @dataclass

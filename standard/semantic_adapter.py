@@ -22,7 +22,12 @@ def api_contracts(registry, effects):
             properties[parameter.name] = schema
             if parameter.required:
                 required.append(parameter.name)
+        endpoint.bindings(require_target=True)
         public = asdict(endpoint)
+        # Keep digests stable for existing records with no new transport.
+        for key in ('mcp', 'uri', 'a2a'):
+            if public[key] is None:
+                del public[key]
         digest = sha256(json.dumps(public, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
         result.append({'uri': 'api://' + quote(endpoint.service, safe='') + '/' + quote(endpoint.id, safe='') + '/v1',
                        'desc': endpoint.title + ': ' + endpoint.description, 'status': 'declared',
@@ -66,7 +71,9 @@ def compile_api(registry, result, effects, allowed_effects):
             if '{' in path or '}' in path:
                 raise ValueError('Unresolved REST path binding')
             record['request'] = {'method': endpoint.rest.method, 'path': path, 'query': query, 'body': body, 'headers': headers}
-        # CLI/gRPC/MCP/KVM records retain typed args for an authorized host driver.
+        elif endpoint.protocol in ('mcp', 'uri', 'a2a'):
+            record['binding'] = endpoint.bindings(require_target=True)[endpoint.protocol]
+        # All bindings are inert records for an authorized host driver.
         # commandTemplate and executable source are never evaluated here.
         records.append(record)
     return {'status': result['status'], 'calls': records, 'executed': False}
