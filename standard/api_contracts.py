@@ -36,6 +36,7 @@ def validate_registry(document):
         if len(parameters) != len(names) or any(not name.strip() for name in names):
             raise ValueError("Ambiguous parameters")
         signature = (ep["readOnly"], sorted(ep.get("roles", [])),
+                     sorted(ep.get("effects", [])), ep.get("requiresConfirmation", False),
                      {p["name"]: (p["type"], p["required"], p.get("enum")) for p in parameters})
         if signatures.setdefault(ep["id"], signature) != signature:
             raise ValueError("Different semantics across surfaces")

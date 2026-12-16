@@ -17,6 +17,8 @@
         "service": {"$ref": "#/$defs/text"},
         "title": {"$ref": "#/$defs/text"},
         "readOnly": {"type": "boolean"},
+        "effects": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "requiresConfirmation": {"type": "boolean", "description": "Host confirmation required before dispatch. Never an authorization."},
         "rest": {"type": "object", "required": ["method", "path"], "properties": {
           "path": {"type": "string", "pattern": "^/[^\\s]*$"}
         }},
@@ -43,6 +45,9 @@
           "agentCard": {"$ref": "#/$defs/text"}, "skill": {"$ref": "#/$defs/text"}
         }}
       },
+      "if": {"properties": {"readOnly": {"const": true}}},
+      "then": {"properties": {"effects": {"items": {"enum": ["pure", "read"]}}}},
+      "else": {"properties": {"effects": {"contains": {"not": {"enum": ["pure", "read"]}}}}},
       "oneOf": [
         {"properties": {"protocol": {"const": "rest"}}, "required": ["rest"]},
         {"properties": {"protocol": {"const": "mcp"}}, "required": ["mcp"]},
