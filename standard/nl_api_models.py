@@ -287,17 +287,29 @@ class NLIntent:
     patterns: list[str] = field(default_factory=list)
 
 
+def _validate_mcp(value: dict[str, Any]) -> None:
+    """Keep either MCP spelling and treat hints as descriptive metadata only."""
+    target = value.get("name", value.get("tool"))
+    if not isinstance(target, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", target):
+        raise ValueError("Invalid MCP tool name")
+    if "tool" in value and value["tool"] != target:
+        raise ValueError("Conflicting MCP tool identifiers")
+    if "server" in value and (not isinstance(value["server"], str) or not value["server"].strip()):
+        raise ValueError("Invalid MCP server")
+    for field in ("readOnlyHint", "destructiveHint"):
+        if field in value and not isinstance(value[field], bool):
+            raise ValueError(f"Invalid MCP {field}")
+    for field in ("inputSchema", "outputSchema"):
+        if field in value and not isinstance(value[field], dict):
+            raise ValueError(f"Invalid MCP {field}")
+
+
 def _binding(protocol: str, value: Any) -> dict[str, Any]:
     """Validate a declared transport without granting permission to call it."""
     if not isinstance(value, dict):
         raise ValueError(f"Invalid {protocol} binding")
     if protocol == "mcp":
-        name = value.get("name")
-        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", name):
-            raise ValueError("Invalid MCP tool name")
-        for field_name in ("inputSchema", "outputSchema"):
-            if field_name in value and not isinstance(value[field_name], dict):
-                raise ValueError(f"Invalid MCP {field_name}")
+        _validate_mcp(value)
     elif protocol == "uri":
         target = value.get("uri")
         if not isinstance(target, str) or not re.fullmatch(r"[a-z][a-z0-9+.-]*://[^/\s?#]+[^\s]*", target):
@@ -405,35 +417,22 @@ class ApiRegistry:
                 for n in e.get("nlIntents", [])
             ]
             raw_mb = e.get("menuBinding") or e.get("menu_binding")
-            menu_binding = (
-                MenuBinding(
-                    category=raw_mb["category"],
-                    group=raw_mb.get("group", "General"),
-                    label=raw_mb["label"],
-                    icon=raw_mb.get("icon", "circle"),
-                    order=raw_mb.get("order", 100),
-                    viewRoute=raw_mb.get("viewRoute") or raw_mb.get("view_route"),
-                    interactionType=raw_mb.get("interactionType")
-                    or raw_mb.get("interaction_type", InteractionType.TRIGGER.value),
-                    badge=raw_mb.get("badge"),
-                )
-                if raw_mb
-                else None
-            )
-            endpoints.append(
-                ApiEndpoint(
-                    id=e["id"], service=e["service"], protocol=e["protocol"], title=e["title"],
-                    description=e.get("description", ""),
-                    readOnly=e.get("readOnly", True),
-                    roles=e.get("roles", ["admin", "dev"]),
-                    tags=e.get("tags", []),
-                    rest=rest_spec, cli=cli_spec, kvm=kvm_spec,
-                    parameters=parameters,
-                    nlIntents=nl_intents,
-                    menuBinding=menu_binding,
-                    **{key: _binding(key, e[key]) for key in ("mcp", "uri", "a2a") if key in e},
-                )
-            )
+            menu_binding = MenuBinding(
+                category=raw_mb["category"], group=raw_mb.get("group", "General"),
+                label=raw_mb["label"], icon=raw_mb.get("icon", "circle"),
+                order=raw_mb.get("order", 100), badge=raw_mb.get("badge"),
+                viewRoute=raw_mb.get("viewRoute") or raw_mb.get("view_route"),
+                interactionType=raw_mb.get("interactionType")
+                or raw_mb.get("interaction_type", InteractionType.TRIGGER.value),
+            ) if raw_mb else None
+            endpoints.append(ApiEndpoint(
+                id=e["id"], service=e["service"], protocol=e["protocol"], title=e["title"],
+                description=e.get("description", ""), readOnly=e.get("readOnly", True),
+                roles=e.get("roles", ["admin", "dev"]), tags=e.get("tags", []),
+                rest=rest_spec, cli=cli_spec, kvm=kvm_spec,
+                parameters=parameters, nlIntents=nl_intents, menuBinding=menu_binding,
+                **{key: _binding(key, e[key]) for key in ("mcp", "uri", "a2a") if key in e},
+            ))
         return cls(
             schema=data.get("schema", "wellmanifest.api-registry/v1"),
             version=data.get("version", "0.1.0"),
