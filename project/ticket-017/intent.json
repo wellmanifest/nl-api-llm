@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Fetch full history and bind hosted governance to the event base",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/ci.yml",
+    "infra/ci-bootstrap.sh"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3fd6ed75ac3c361fe64ac9d7f9ca3b1edace288b",
+    "targetBranch": "main",
+    "outcome": "Fetch full history and bind hosted governance to the event base",
+    "nonGoals": [
+      "Do not change remote authority, start arbitrary commands or modify unrelated worktrees."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 38,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Supply full checkout history and use the exact event base on PR and push.",
+      "components": [
+        {
+          "name": "protocol-bindings",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "infra/ci-bootstrap.sh"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Fetch full history and bind hosted governance to the event base"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive protocol adapters and retain prior operations."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Supply full checkout history and use the exact event base on PR and push."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Use identical comparison revisions in the shell gate and pytest and run both test locations."
+      }
+    ]
+  }
+}
