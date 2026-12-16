@@ -15,6 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Resolve comparison revision
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          bash infra/ci-bootstrap.sh --event-base >> "$GITHUB_ENV"
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
@@ -24,7 +31,7 @@ jobs:
           pip install pydantic pytest jsonschema
       - name: Governance check
         run: |
-          bash infra/ci-bootstrap.sh ./project/governance-check.sh
+          bash infra/ci-bootstrap.sh ./project/governance-check.sh --base "$WELLMANIFEST_BASE_SHA"
       - name: Run test suite
         run: |
-          bash infra/ci-bootstrap.sh python -m pytest
+          bash infra/ci-bootstrap.sh python -m pytest standard tests
