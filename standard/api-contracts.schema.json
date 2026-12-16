@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.org/schemas/nl-api-llm/executable-v1.schema.json",
+  "description": "Additional constraints for executable v1 records. Apply after the base schema for the record kind.",
+  "oneOf": [
+    {"$ref": "#/$defs/registry"},
+    {"$ref": "#/$defs/query"},
+    {"$ref": "#/$defs/result"}
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "target": {
+      "type": "object",
+      "required": ["id", "service", "title", "readOnly", "protocol"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "service": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "readOnly": {"type": "boolean"},
+        "rest": {"type": "object", "required": ["method", "path"], "properties": {
+          "path": {"type": "string", "pattern": "^/[^\\s]*$"}
+        }},
+        "cli": {"type": "object", "required": ["commandTemplate"], "properties": {
+          "commandTemplate": {"$ref": "#/$defs/text"}
+        }},
+        "mcp": {
+          "type": "object",
+          "anyOf": [{"required": ["name"]}, {"required": ["tool"]}],
+          "properties": {
+            "name": {"$ref": "#/$defs/tool"},
+            "tool": {"$ref": "#/$defs/tool"},
+            "server": {"$ref": "#/$defs/text"},
+            "readOnlyHint": {"type": "boolean"},
+            "destructiveHint": {"type": "boolean"},
+            "inputSchema": {"type": "object"},
+            "outputSchema": {"type": "object"}
+          }
+        },
+        "uri": {"type": "object", "required": ["uri"], "properties": {
+          "uri": {"type": "string", "pattern": "^[a-z][a-z0-9+.-]*://[^/\\s?#]+[^\\s]*$"}
+        }},
+        "a2a": {"type": "object", "required": ["agentCard", "skill"], "properties": {
+          "agentCard": {"$ref": "#/$defs/text"}, "skill": {"$ref": "#/$defs/text"}
+        }}
+      },
+      "oneOf": [
+        {"properties": {"protocol": {"const": "rest"}}, "required": ["rest"]},
+        {"properties": {"protocol": {"const": "mcp"}}, "required": ["mcp"]},
+        {"properties": {"protocol": {"const": "cli"}}, "required": ["cli"]},
+        {"properties": {"protocol": {"const": "kvm"}}, "required": ["kvm"]},
+        {"properties": {"protocol": {"const": "uri"}}, "required": ["uri"]},
+        {"properties": {"protocol": {"const": "a2a"}}, "required": ["a2a"]}
+      ]
+    },
+    "tool": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+    "registry": {
+      "type": "object",
+      "required": ["services", "endpoints"],
+      "properties": {
+        "services": {"type": "array", "minItems": 1, "items": {"properties": {
+          "id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}
+        }}},
+        "endpoints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/target"}}
+      }
+    },
+    "query": {
+      "type": "object",
+      "required": ["query", "sessionId"],
+      "properties": {
+        "query": {"$ref": "#/$defs/text"}, "sessionId": {"$ref": "#/$defs/text"},
+        "plan": {"type": "object", "required": ["actions"], "properties": {
+          "actions": {"type": "array", "minItems": 1, "maxItems": 16}
+        }}
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["status", "success", "effect"],
+      "properties": {
+        "effect": {"enum": ["read", "write"]},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "endpointId": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["success", "pending", "error", "reconcile"]},
+        "success": {"type": "boolean"},
+        "receipt": {"$ref": "#/$defs/text"}
+      },
+      "if": {"properties": {"status": {"const": "success"}}},
+      "then": {
+        "properties": {"success": {"const": true}, "error": false, "errors": {"maxItems": 0}},
+        "if": {"properties": {"effect": {"const": "write"}}},
+        "then": {"required": ["receipt", "verified"], "properties": {"verified": {"const": true}}}
+      },
+      "else": {"properties": {"success": {"const": false}, "verified": {"const": false}}}
+    }
+  }
+}

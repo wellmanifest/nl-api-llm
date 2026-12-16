@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Validate executable API registry, nonempty plans and verified action outcomes",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/api-contracts.schema.json",
+    "standard/api_contracts.py",
+    "standard/nl_api_models.py",
+    "standard/semantic_adapter.py",
+    "standard/test_api_contracts.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "35b9ae41d083fb5ae448a338fe5fd51e69bcba68",
+    "targetBranch": "main",
+    "outcome": "Enforce executable transport targets and typed nonempty plans, reject contradictory outcomes and require write verification.",
+    "nonGoals": [
+      "No network dispatch or production changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Enforce executable transport targets and typed nonempty plans, reject contradictory outcomes and require write verification.",
+      "components": [
+        {
+          "name": "contracts",
+          "paths": [
+            "standard/api-contracts.schema.json",
+            "standard/api_contracts.py",
+            "standard/nl_api_models.py",
+            "standard/semantic_adapter.py",
+            "standard/test_api_contracts.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Enforce executable transport targets and typed nonempty plans, reject contradictory outcomes and require write verification."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard/test_api_contracts.py"
+        ],
+        "evidence": "standard/test_api_contracts.py"
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 """Optional semantic-v1 adapter; interpretation belongs to the shared runtime."""
+import json
 from dataclasses import asdict
 from hashlib import sha256
-import json
 from urllib.parse import quote
 
 
@@ -23,6 +23,12 @@ def api_contracts(registry, effects):
             if parameter.required:
                 required.append(parameter.name)
         endpoint.bindings(require_target=True)
+        if endpoint.protocol in ("rest", "cli", "kvm") and getattr(endpoint, endpoint.protocol) is None:
+            raise ValueError("Missing executable transport binding")
+        if endpoint.protocol not in ("rest", "cli", "kvm", "mcp", "uri", "a2a"):
+            raise ValueError("Unsupported executable transport")
+        if not endpoint.readOnly and set(allowed) <= {"read"}:
+            raise ValueError("Write operation cannot be compiled as read-only")
         public = asdict(endpoint)
         # Keep digests stable for existing records with no new transport.
         for key in ('mcp', 'uri', 'a2a'):
