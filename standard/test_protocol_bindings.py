@@ -112,3 +112,21 @@ def test_compiled_plan_remains_inert(protocol, binding):
     result = compile_api(registry, plan, effects, ["read"])
     assert result["executed"] is False
     assert result["calls"][0]["binding"] == binding
+
+
+@pytest.mark.parametrize("value", [None, "false", 0, 1, [], {}])
+def test_import_requires_an_explicit_read_only_boolean(value):
+    raw = manifest("cli", cli={"commandTemplate": "quality check"})
+    raw["endpoints"][0]["readOnly"] = value
+    with pytest.raises(ValueError, match="readOnly"):
+        ApiRegistry.from_dict(raw)
+
+
+def test_missing_effect_flag_never_grants_read_only():
+    raw = manifest("cli", cli={"commandTemplate": "quality check"})
+    del raw["endpoints"][0]["readOnly"]
+    with pytest.raises(ValueError, match="readOnly"):
+        ApiRegistry.from_dict(raw)
+    for value in (False, True):
+        raw["endpoints"][0]["readOnly"] = value
+        assert ApiRegistry.from_dict(raw).endpoints[0].readOnly is value

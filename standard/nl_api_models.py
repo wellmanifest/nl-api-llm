@@ -398,6 +398,8 @@ class ApiRegistry:
         ]
         endpoints: list[ApiEndpoint] = []
         for e in data.get("endpoints", []):
+            if not isinstance(e, dict) or type(e.get("readOnly")) is not bool:
+                raise ValueError("Endpoint requires explicit boolean readOnly")
             rest, cli = e.get("rest"), e.get("cli")
             rest_spec = RestSpec(
                 rest["method"], rest["path"], rest.get("contentType", "application/json")
@@ -427,7 +429,7 @@ class ApiRegistry:
             ) if raw_mb else None
             endpoints.append(ApiEndpoint(
                 id=e["id"], service=e["service"], protocol=e["protocol"], title=e["title"],
-                description=e.get("description", ""), readOnly=e.get("readOnly", True),
+                description=e.get("description", ""), readOnly=e["readOnly"],
                 roles=e.get("roles", ["admin", "dev"]), tags=e.get("tags", []),
                 rest=rest_spec, cli=cli_spec, kvm=kvm_spec,
                 parameters=parameters, nlIntents=nl_intents, menuBinding=menu_binding,
