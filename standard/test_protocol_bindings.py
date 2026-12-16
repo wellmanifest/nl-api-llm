@@ -130,3 +130,36 @@ def test_missing_effect_flag_never_grants_read_only():
     for value in (False, True):
         raw["endpoints"][0]["readOnly"] = value
         assert ApiRegistry.from_dict(raw).endpoints[0].readOnly is value
+
+
+def test_cli_policy_round_trip_and_host_boundary():
+    raw = manifest("cli", cli={"commandTemplate": "quality check"},
+                   effects=["read"], requiresConfirmation=True)
+    registry = ApiRegistry.from_dict(raw)
+    raw["endpoints"][0]["effects"].append("write")
+    exported = registry.to_dict()["endpoints"][0]
+    assert exported["effects"] == ["read"]
+    assert exported["requiresConfirmation"] is True
+    assert api_contracts(registry, {}) == []
+    with pytest.raises(ValueError, match="confirmation"):
+        api_contracts(registry, {"quality.check": ["read"]})
+    ep = registry.endpoints[0]
+    ep.requiresConfirmation = False
+    assert registry.to_dict()["endpoints"][0]["requiresConfirmation"] is False
+    with pytest.raises(ValueError, match="effects"):
+        api_contracts(registry, {"quality.check": ["write"]})
+    api_contracts(registry, {"quality.check": ["read"]})
+    ep.effects.append("write")
+    with pytest.raises(ValueError):
+        registry.to_dict()
+
+
+@pytest.mark.parametrize("policy", [
+    {"effects": None}, {"effects": "read"}, {"effects": [False]}, {"effects": [" "]},
+    {"effects": ["write"]}, {"effects": ["read", "write"]}, {"effects": []},
+    {"requiresConfirmation": None}, {"requiresConfirmation": "false"},
+    {"requiresConfirmation": 0},
+])
+def test_invalid_cli_policy_is_never_silently_removed(policy):
+    with pytest.raises(ValueError):
+        ApiRegistry.from_dict(manifest("cli", cli={"commandTemplate": "quality check"}, **policy))

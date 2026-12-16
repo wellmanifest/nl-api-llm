@@ -20,27 +20,11 @@ MAX_FILE_BYTES = 4 * 1024 * 1024
 MAX_JSON_DEPTH = 64
 
 __all__ = [
-    "MAX_FILE_BYTES",
-    "MAX_JSON_DEPTH",
-    "_INTENT_TRIGGERS",
-    "ApiActionResult",
-    "ApiEndpoint",
-    "ApiParameter",
-    "ApiRegistry",
-    "ApiService",
-    "CliSpec",
-    "InteractionType",
-    "KvmSpec",
-    "MenuBinding",
-    "NLIntent",
-    "ProtocolType",
-    "RestSpec",
-    "_check_no_symlink_ancestors",
-    "_check_utf8_str",
-    "_load_intent_triggers",
-    "_out",
-    "read_strict_json",
-    "write_atomic_text",
+    "MAX_FILE_BYTES", "MAX_JSON_DEPTH", "_INTENT_TRIGGERS",
+    "ApiActionResult", "ApiEndpoint", "ApiParameter", "ApiRegistry", "ApiService",
+    "CliSpec", "InteractionType", "KvmSpec", "MenuBinding", "NLIntent", "ProtocolType", "RestSpec",
+    "_check_no_symlink_ancestors", "_check_utf8_str", "_load_intent_triggers", "_out",
+    "read_strict_json", "write_atomic_text",
 ]
 
 
@@ -335,6 +319,22 @@ def _defined(**values: Any) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
 
 
+def _validate_policy(read_only: bool, effects: list[str] | None, confirmation: bool | None) -> None:
+    """Optional endpoint constraints can limit a host decision, never grant it."""
+    if type(read_only) is not bool:
+        raise ValueError("Endpoint requires explicit boolean readOnly")
+    if confirmation is not None and type(confirmation) is not bool:
+        raise ValueError("Invalid requiresConfirmation")
+    if effects is None:
+        return
+    if (not isinstance(effects, list) or not effects
+            or any(not isinstance(item, str) or not item.strip() for item in effects)
+            or len(set(effects)) != len(effects)):
+        raise ValueError("Invalid effects")
+    if read_only != (set(effects) <= {"pure", "read"}):
+        raise ValueError("Endpoint effects conflict with readOnly")
+
+
 @dataclass
 class ApiEndpoint:
     id: str
@@ -343,9 +343,7 @@ class ApiEndpoint:
     title: str
     description: str = ""
     readOnly: bool = True
-    roles: list[str] = field(
-        default_factory=lambda: ["admin", "dev", "operator", "viewer"]
-    )
+    roles: list[str] = field(default_factory=lambda: ["admin", "dev", "operator", "viewer"])
     tags: list[str] = field(default_factory=list)
     rest: RestSpec | None = None
     cli: CliSpec | None = None
@@ -356,9 +354,12 @@ class ApiEndpoint:
     mcp: dict[str, Any] | None = None
     uri: dict[str, Any] | None = None
     a2a: dict[str, Any] | None = None
+    effects: list[str] | None = None
+    requiresConfirmation: bool | None = None
 
     def bindings(self, *, require_target: bool = False) -> dict[str, Any]:
         """Keep discovery-only records readable while requiring a target for compilation."""
+        _validate_policy(self.readOnly, self.effects, self.requiresConfirmation)
         result = {
             key: _binding(key, value)
             for key in ("mcp", "uri", "a2a")
@@ -398,8 +399,11 @@ class ApiRegistry:
         ]
         endpoints: list[ApiEndpoint] = []
         for e in data.get("endpoints", []):
-            if not isinstance(e, dict) or type(e.get("readOnly")) is not bool:
-                raise ValueError("Endpoint requires explicit boolean readOnly")
+            if not isinstance(e, dict):
+                raise ValueError("Invalid registry endpoint")
+            if any(key in e and e[key] is None for key in ("effects", "requiresConfirmation")):
+                raise ValueError("Endpoint constraints cannot be null")
+            _validate_policy(e.get("readOnly"), e.get("effects"), e.get("requiresConfirmation"))
             rest, cli = e.get("rest"), e.get("cli")
             rest_spec = RestSpec(
                 rest["method"], rest["path"], rest.get("contentType", "application/json")
@@ -430,6 +434,7 @@ class ApiRegistry:
             endpoints.append(ApiEndpoint(
                 id=e["id"], service=e["service"], protocol=e["protocol"], title=e["title"],
                 description=e.get("description", ""), readOnly=e["readOnly"],
+                effects=deepcopy(e.get("effects")), requiresConfirmation=e.get("requiresConfirmation"),
                 roles=e.get("roles", ["admin", "dev"]), tags=e.get("tags", []),
                 rest=rest_spec, cli=cli_spec, kvm=kvm_spec,
                 parameters=parameters, nlIntents=nl_intents, menuBinding=menu_binding,
@@ -438,16 +443,12 @@ class ApiRegistry:
         return cls(
             schema=data.get("schema", "wellmanifest.api-registry/v1"),
             version=data.get("version", "0.1.0"),
-            services=services,
-            endpoints=endpoints,
-            metadata=data.get("metadata", {}),
+            services=services, endpoints=endpoints, metadata=data.get("metadata", {}),
         )
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema": self.schema,
-            "version": self.version,
-            "metadata": self.metadata,
+            "schema": self.schema, "version": self.version, "metadata": self.metadata,
             "services": [_defined(**asdict(service)) for service in self.services],
             "endpoints": [self._export_endpoint(e) for e in self.endpoints],
         }
@@ -489,11 +490,7 @@ class ApiActionResult:
         if self.errors is None:
             self.errors = [self.error] if self.error else []
         if self.meta is None:
-            self.meta = {
-                "protocol": self.protocol,
-                "latencyMs": self.latencyMs,
-                "endpointId": self.endpointId,
-            }
+            self.meta = {"protocol": self.protocol, "latencyMs": self.latencyMs, "endpointId": self.endpointId}
 
     def to_dict(self) -> dict[str, Any]:
         return _defined(**asdict(self))

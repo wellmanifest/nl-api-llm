@@ -27,11 +27,15 @@ def api_contracts(registry, effects):
             raise ValueError("Missing executable transport binding")
         if endpoint.protocol not in ("rest", "cli", "kvm", "mcp", "uri", "a2a"):
             raise ValueError("Unsupported executable transport")
-        if not endpoint.readOnly and set(allowed) <= {"read"}:
+        if endpoint.requiresConfirmation:
+            raise ValueError("Explicit host confirmation required")
+        if endpoint.effects is not None and set(endpoint.effects) != set(allowed):
+            raise ValueError("Host effects conflict with endpoint effects")
+        if not endpoint.readOnly and set(allowed) <= {"read", "pure"}:
             raise ValueError("Write operation cannot be compiled as read-only")
         public = asdict(endpoint)
         # Keep digests stable for existing records with no new transport.
-        for key in ('mcp', 'uri', 'a2a'):
+        for key in ('mcp', 'uri', 'a2a', 'effects', 'requiresConfirmation'):
             if public[key] is None:
                 del public[key]
         digest = sha256(json.dumps(public, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()

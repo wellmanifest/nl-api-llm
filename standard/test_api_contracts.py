@@ -83,3 +83,31 @@ def test_success(status):
             validate_result(bad, sample())
     validate_result(dict(result, verified=True, receipt="receipt:test"), sample())
     validate_result(dict(result, success=False, status="pending"), sample())
+
+
+@pytest.mark.parametrize("policy", [
+    {"requiresConfirmation": "true"}, {"effects": []},
+    {"effects": ["read"]}, {"effects": ["pure"]}, {"effects": 1},
+])
+def test_invalid_write_declaration(policy):
+    doc = sample()
+    doc["endpoints"][0].update(policy)
+    with pytest.raises(BAD):
+        validate_registry(doc)
+
+
+def test_same_operation_requires_consistent_confirmation_and_effects():
+    doc = sample()
+    original = doc["endpoints"][0]
+    original.update(effects=["write"], requiresConfirmation=True)
+    other = copy.deepcopy(original)
+    other.update(protocol="mcp", mcp={"tool": "quality"})
+    doc["endpoints"].append(other)
+    validate_registry(doc)
+    other["requiresConfirmation"] = False
+    with pytest.raises(ValueError):
+        validate_registry(doc)
+    other["requiresConfirmation"] = True
+    other["effects"] = ["delete"]
+    with pytest.raises(ValueError):
+        validate_registry(doc)

@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-021",
+  "summary": "Keep registry effects and confirmation constraints across CLI projections",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-021/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/api-contracts.schema.json",
+    "standard/api_contracts.py",
+    "standard/nl_api_models.py",
+    "standard/semantic_adapter.py",
+    "standard/test_api_contracts.py",
+    "standard/test_protocol_bindings.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "183171d742bb23624453625614615b74d76efd6e",
+    "targetBranch": "main",
+    "outcome": "Keep registry effects and confirmation constraints across CLI projections",
+    "nonGoals": [
+      "No dispatch, new runtime dependencies, change to the discovery schema or implicit grants."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Preserve optional ApiFit policy fields in registry serialization and check their consistency in the executable profile and adapter.",
+      "components": [
+        {
+          "name": "api-models",
+          "paths": [
+            "standard/api-contracts.schema.json",
+            "standard/api_contracts.py",
+            "standard/nl_api_models.py",
+            "standard/semantic_adapter.py",
+            "standard/test_api_contracts.py",
+            "standard/test_protocol_bindings.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Typed registry import/export and executable validation preserve declared endpoint constraints."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this ticket commit and retain the prior importer fix for explicit readOnly."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Registry projections retain optional effects and confirmation fields, reject malformed declarations and preserve legacy contract digests."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q standard tests"
+        ],
+        "evidence": "Cross-surface and semantic validation reject conflicting declarations. The host retains authority and approval responsibilities."
+      }
+    ]
+  }
+}
