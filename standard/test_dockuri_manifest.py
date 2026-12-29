@@ -67,6 +67,32 @@ class NlApiLlmDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], op["id"])
+
+    def _assert_closed_schema(self, schema: dict, ctx: str) -> None:
+        self.assertIsInstance(schema, dict, ctx)
+        if "anyOf" in schema:
+            self.assertTrue(schema["anyOf"], ctx)
+            for branch in schema["anyOf"]:
+                self._assert_closed_schema(branch, ctx)
+            return
+        stype = schema.get("type")
+        if stype == "object":
+            ap = schema.get("additionalProperties")
+            if ap is False:
+                props = schema.get("properties")
+                self.assertIsInstance(props, dict, ctx)
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{ctx}.{key}")
+            else:
+                self.assertIsInstance(ap, dict, ctx)
+                self.assertIn("type", ap, ctx)
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, ctx)
+            self._assert_closed_schema(items, f"{ctx}[]")
+        else:
+            self.assertIn("type", schema, ctx)
 
     def test_all_four_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         for entry in (str(ROOT), str(STD_DIR)):
@@ -107,7 +133,9 @@ class NlApiLlmDockuriManifestTests(unittest.TestCase):
             ],
         }
         indexed = resolved["nl_api_llm_validate_registry"](sample_reg)
+        self.assertIsInstance(indexed, dict)
         self.assertIn(("status", "rest"), indexed)
+        self.assertTrue(all(isinstance(v, dict) for v in indexed.values()))
         sample_res = {
             "success": True,
             "status": "success",

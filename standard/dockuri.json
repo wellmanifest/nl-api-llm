@@ -40,7 +40,31 @@
           "max_bytes": {"type": "integer", "minimum": 1}
         }
       },
-      "outputSchema": {}
+      "outputSchema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean", "array", "object", "null"]
+            }
+          },
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": ["string", "number", "boolean", "array", "object", "null"]
+                  }
+                },
+                {"type": ["string", "number", "boolean", "null"]}
+              ]
+            }
+          },
+          {"type": ["string", "number", "boolean", "null"]}
+        ]
+      }
     },
     {
       "id": "nl_api_llm_validate_registry",
@@ -59,7 +83,13 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean", "array", "object", "null"]
+          }
+        }
       }
     },
     {
