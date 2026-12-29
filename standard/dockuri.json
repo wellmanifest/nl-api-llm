@@ -1,0 +1,87 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-nl-api-llm",
+  "repository": "https://github.com/wellmanifest/nl-api-llm",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "nl_api_llm_run_self_tests",
+      "name": "nl_api_llm_run_self_tests",
+      "uri": "proc://wellmanifest-nl-api-llm/conformance/self-test/v1",
+      "desc": "Run the built-in read-only nl-api-llm conformance self-tests.",
+      "effects": ["read"],
+      "runtimeRef": "standard/nl_api_llm.py:run_self_tests",
+      "tags": ["nl-api-llm", "conformance"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "integer"
+      }
+    },
+    {
+      "id": "nl_api_llm_read_strict_json",
+      "name": "nl_api_llm_read_strict_json",
+      "uri": "proc://wellmanifest-nl-api-llm/json/read-strict/v1",
+      "desc": "Read a regular non-symlink UTF-8 JSON file strictly with size bounds.",
+      "effects": ["read"],
+      "runtimeRef": "standard/nl_api_models.py:read_strict_json",
+      "tags": ["nl-api-llm", "read", "json"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"},
+          "max_bytes": {"type": "integer", "minimum": 1}
+        }
+      },
+      "outputSchema": {}
+    },
+    {
+      "id": "nl_api_llm_validate_registry",
+      "name": "nl_api_llm_validate_registry",
+      "uri": "proc://wellmanifest-nl-api-llm/registry/validate/v1",
+      "desc": "Validate an API registry document against the base and executable v1 profiles.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/api_contracts.py:validate_registry",
+      "tags": ["nl-api-llm", "registry", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document"],
+        "properties": {
+          "document": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "nl_api_llm_validate_result",
+      "name": "nl_api_llm_validate_result",
+      "uri": "proc://wellmanifest-nl-api-llm/result/validate/v1",
+      "desc": "Validate an API action result envelope against its host registry and v1 profile.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/api_contracts.py:validate_result",
+      "tags": ["nl-api-llm", "result", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document", "registry"],
+        "properties": {
+          "document": {"type": "object"},
+          "registry": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    }
+  ]
+}
